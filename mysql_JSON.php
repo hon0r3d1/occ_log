@@ -1,11 +1,11 @@
  <?php
  header('Content-Type: application/json');
-$servername = "159.65.246.43";
-$username = "hon0r3d1!";
-$password = "Kachi!=239";
-$dbname = "Oppenheimer"; // Add your database name here
+ $servername = "localhost";
+ $username = "your_username";
+ $password = "your_password";
+ $dbname = "your_database";
 // Create connection
-$conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
+$conn = new mysqli($servername, $username, $password, $dbname);
 // Check connection
 if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());
@@ -33,7 +33,7 @@ if ($result->num_rows > 0) {
         
         
     ];
-
+    
     // Add the row array to the main result array
     $mysql_result[] = $row_array;
 }
