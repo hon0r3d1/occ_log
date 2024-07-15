@@ -1,0 +1,36 @@
+OCC LOG Update 1.1.0
+ 15 JUL, 2024 - Ahjin Dev Team
+
+ Code
+  NEW
+	dump.sql (Version 0.1.0)
+	- Added a dump file to have a copy of the database if needed, currently
+	  does not have the standard values. Table changes_log should be empty 
+	  at first.
+  EXISTING
+	4F.html (Update 1.1.0)
+	- adjusted styling of locked cells to now be interactable**(Excluding editing)
+
+	mysql_JSON.php (Update 1.1.0)
+	- Any reference of the column "PROLBEM STATEMENT" adjusted to 	 	  
+    "PROLBEM_STATEMENT"
+
+	update_mysql.php (Update 1.1.0)
+	- Removed Hard Coding (left in by mistake from developing a different 	  
+    function)
+	- Any reference of the column "PROLBEM STATEMENT" adjusted to 	    	  
+    "PROLBEM_STATEMENT"
+
+	script_init.js (Update 1.1.0)
+	- Resolved Various Errors and Warnings
+ 	  o afterOnCellMouse will only be called if logged in to an account. 	    
+      Previously would be called but no visual changes would occur unless 	    
+      logged in
+ 	  o lockCellsBasedOnColumn no longer returns error on empty array of no 	    
+      locked cells
+	- Any reference of the column "PROLBEM STATEMENT" adjusted to 	  	  
+    "PROLBEM_STATEMENT"
+
+  KNOWN ISSUES
+	- Locked Cells will incorrectly reassign themselves if rows are  	  
+      expanded 
