@@ -3,7 +3,7 @@ var boldRenderer = function (instance, td, row, col, prop, value, cellProperties
     td.style.fontWeight = 'bold';
 };
 
-var debug = true; //change to 1 for debug console logs
+var debug = 0; //change to 1 for debug console logs
 function debugPrint(message) {
     if (debug) {
         console.log(message);
@@ -12,7 +12,7 @@ function debugPrint(message) {
 
 function prettyPrintJSON(jsonData) {
     const jsonString = JSON.stringify(jsonData, null, 2);
-    console.log(jsonString);
+    debugPrint(jsonString);
 }
 
 var activeData;
@@ -22,9 +22,10 @@ var current_cell;
 document.addEventListener("DOMContentLoaded", function () {
     var isLoggedIn = false;
     var lockButton = document.getElementById('lockbtn');
-
+    var unlockButton = document.getElementById('unlockbtn');
+    var hot; // Declare hot as a global variable
     lockButton.addEventListener('click', cell_lock);
-
+    //unlockButton.addEventListener('click', uncell_lock);
 
     // Handle the form submission
     loginForm.addEventListener('submit', function (event) {
@@ -41,9 +42,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (data.status === true) {
                     alert('Login successful!');
                     user_data = [data.username,
-                        data.type]
-                        debugPrint(user_data);
-                    debugPrint("Username = "+user_data[0]+" , Type= "+user_data[1]);
+                    data.type]
+                    debugPrint(user_data);
+                    debugPrint("Username = " + user_data[0] + " , Type= " + user_data[1]);
                     modal.style.display = 'none';
                     isLoggedIn = true;
                     debugPrint("TEST--");
@@ -59,17 +60,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function cell_lock() {
         debugPrint("in cell_lock function-test");
-        debugPrint("Username = "+user_data[0]+" , Type= "+user_data[1]+" , Cell = " + current_cell );
-        if(user_data[1] == "admin"){
+        debugPrint("Username = " + user_data[0] + " , Type= " + user_data[1] + " , Cell = " + current_cell);
+        if (user_data[1] == "admin") {
             debugPrint("Account Approved");
             var target = {
-                "cell": current_cell, 
+                "cell": current_cell,
                 "user": user_data[0],
                 "type": user_data[1],
-                
-                
+
+
             }
-            
+
             var xhr = new XMLHttpRequest();
             xhr.open("POST", "lock.php", true);
             xhr.setRequestHeader("Content-Type", "application/json");
@@ -82,7 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
             debugPrint("Sent request");
 
         }
-        else{
+        else {
             debugPrint("WARNING: Invalid Credentials\n");
         }
         debugPrint("TEST--EOF");
@@ -99,11 +100,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 console.log(xhr.responseText);
             }
         };
-        xhr.send(JSON.stringify(jsonData));
+        debugPrint("hellsdf");
+        xhr.send(JSON.stringify([jsonData, user_data[0]]));
+        debugPrint("Username before sending request " + user_data[0]);
         debugPrint("Sent request");
     }
     // Function to initialize or update the Handsontable
-    function updateTable() {
+    function initializeTable(data) {
         fetch('mysql_JSON.php?p=' + Math.random())
             .then(response => response.json())
             .then(data => {
@@ -131,11 +134,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 var container = document.getElementById('hot');
-                var hot = new Handsontable(container, {
+                hot = new Handsontable(container, {
                     licenseKey: 'non-commercial-and-evaluation',
                     data: activeData,
                     rowHeaders: false,
-                    colHeaders: [null, 'CLOSED?', 'LOG #', 'N1', 'PROBLEM STATEMENT', 'ACTIONS', 'app_ID (Read Only)'],
+                    colHeaders: [null, 'CLOSED?', 'LOG #', 'N1', 'PROBLEM STATEMENT', 'ACTIONS', 'app_ID (Read Only)', 'locked_cells (Read Only'],
                     columns: [
                         { data: null, renderer: buttonRenderer, readOnly: true },
                         {
@@ -146,9 +149,10 @@ document.addEventListener("DOMContentLoaded", function () {
                         },
                         { data: 'log_num', renderer: 'html', readOnly: true },
                         { data: 'N1', readOnly: !isLoggedIn },
-                        { data: 'PROBLEM STATEMENT', readOnly: !isLoggedIn },
+                        { data: 'PROBLEM_STATEMENT', readOnly: !isLoggedIn },
                         { data: 'ACTIONS', readOnly: !isLoggedIn },
                         { data: 'app_ID', readOnly: true }, //used for sorting
+                        { data: 'locked_cells', readOnly: true }, //locked cells func
                     ],
                     colWidths: [50, 90, 50, 100, 300, 400, 200],
                     manualColumnMove: true,
@@ -159,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     bindRowsWithHeaders: true,
                     filters: true,
                     hiddenColumns: {
-                        columns: [6], // Hides last column
+                        columns: [6,7], // Hides last column
                         indicators: true // Show the indicators
                     },
                     comments: !isLoggedIn,
@@ -195,17 +199,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
 
                     afterOnCellMouseDown: function (event, coords, TD) {
-                        const myArray = ["CLOSED", "log_num", "N1", "Problem Statement", "Action"];
-                        //debugPrint("in cell select function");
-                        //debugPrint("coords.row["+coords.row+"], LOG # = " + jsonData[coords.row]['log_num']);
-                        //debugPrint("coords.col["+coords.col+"] = "+myArray[coords.col-1]);
-                        current_cell = [jsonData[coords.row]['log_num'], myArray[coords.col-1] ];
                         if (!(coords.col === 0 || coords.col === 2 || coords.col === 6)) {
-                            if (event.detail === 2) {
-                                hot.setCellMeta(coords.row, coords.col, 'readOnly', !isLoggedIn);
+                            
+
+                            if (event.detail === 2 && isLoggedIn) {
+                                hot.setCellMeta(coords.row, coords.col, 'readOnly', false);
                                 hot.render();
                                 hot.selectCell(coords.row, coords.col);
-                                hot.getActiveEditor().beginEditing();
+                                //hot.getActiveEditor().beginEditing();
                             }
                         }
                     },
@@ -218,6 +219,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     } else {
                                         jsonData[row][prop] = newValue;
                                     }
+                                    debugPrint("Updating Dtabase");
                                     updateDatabase();
                                 }
                             });
@@ -226,6 +228,68 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 var mergeCellsPlugin = hot.getPlugin('mergeCells');
+                function lockCellsBasedOnColumn(columnIndex) {
+                    // Define a mapping of column names to their indices
+                    var columnMap = {
+                        'CLOSED?': 1,
+                        'LOG #': 2,
+                        'N1': 3,
+                        'Problem Statement': 4,
+                        'Action': 5
+                    };
+                    debugPrint("in lockCells Function");
+                    //debugPrint(data.length);
+                    for (var rowIndex = 0; rowIndex < data.length; rowIndex++) {
+                        var cellValue = jsonData[rowIndex]['locked_cells'];
+                        //debugPrint("bump 0." + rowIndex);
+                        //debugPrint(cellValue);
+
+                        // Assuming inputString is '[true,"log_num","Problem Statement"]'
+                        try {
+                            // Use JSON.parse() to convert the string to an array
+                            let parsedArray = JSON.parse(cellValue);
+
+                            // parsedArray will now be an actual JavaScript array
+                            // You can now iterate through it or perform any operations needed
+                            for (let i = 0; i < parsedArray.length; i++) {
+                                console.log(parsedArray[i]);
+                            }
+
+                            // Return the parsed array if needed
+                            cellValue =  parsedArray;
+                            
+                            
+                            
+                        } catch (error) {
+                           // console.error('Error parsing array:', error);
+                            return []; // Return an empty array or handle the error as needed
+                        }
+
+                        debugPrint((cellValue[0]));
+                        if (Array.isArray(cellValue) && cellValue[0] === true) {
+                            //debugPrint("bump 1." + rowIndex + ".b");
+                            for (var i = 1; i < cellValue.length; i++) {
+                                //debugPrint("bump 1." + i);
+                                var colNameToLock = cellValue[i];
+                                var colIndexToLock = columnMap[colNameToLock];
+                                debugPrint("Row["+rowIndex+"] " +colNameToLock);
+                                
+                                if (colIndexToLock !== undefined) {
+                                    debugPrint("locking cell " + columnMap[colNameToLock]);
+                                    hot.setCellMeta(rowIndex, colIndexToLock, 'className', 'locked-cell');
+                                    hot.render();
+                                }
+                            }
+                        }
+                    }
+                    hot.render();
+                }
+
+                // Call the function on startup for a specific column index
+                var columnToCheck = 7; // col 7 contains this info
+                lockCellsBasedOnColumn(columnToCheck);
+
+
 
                 function buttonRenderer(instance, td, row, col, prop, value, cellProperties) {
                     Handsontable.renderers.TextRenderer.apply(this, arguments);
@@ -280,22 +344,16 @@ document.addEventListener("DOMContentLoaded", function () {
                         var last = 0;
                         var next = 0;
                         var start = 0;
-                        //debugPrint("state false");
                         for (var x = 0; x < length; x++) {
-                            //debugPrint("x= " + x + ", rev= " + rev);
                             if (mergedCells[x]) {
                                 var change = mergedCells[start].row;
-                                //debugPrint("last = " + last + ", change = " + change);
                                 if (change > rev && last != change) {
 
                                     next = change + 1;
-                                    //if (mergeCellsPlugin.unmerge(change, 1, change, 2)) {
-                                    //debugPrint("unmerging row[" + change + "]");
+
                                     mergeCellsPlugin.unmerge(change, 1, change, 2);
                                     mergeCellsPlugin.unmerge(change, 3, change, 5);
-                                    //debugPrint(mergedCells);
-                                    //debugPrint("merging row[" + next + "]");
-                                    //debugPrint("next = "+next+", nRows = "+nRows);
+
                                     if (next < nRows) {
 
                                         mergeCellsPlugin.merge(next, 1, next, 2);
@@ -312,13 +370,10 @@ document.addEventListener("DOMContentLoaded", function () {
                                 }
 
                             }
-                            /*index of 0 is used because the function removes the first object and appends in to the end of the 
-                            if conditions are true. Thus incrimenting the function would skip over rows */
-
+                          
                         }
                     }
-                    //debugPrint(mergedCells);
-                    //debugPrint("==============END==============");
+
                 }
                 function filterRows(parent, row) {
                     var mergedCells = mergeCellsPlugin.mergedCellsCollection.mergedCells;
@@ -382,12 +437,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     //logRowsWithChildren(activeData);
                 }
-
+                
+    
+                
 
             })
             .catch(error => console.error('Error fetching JSON:', error));
     }
-
+    
     // Initial table setup
-    updateTable();
+    
+    function refreshTable() {
+        const d = new Date();
+        debugPrint("refreshing table at"+d.getSeconds());
+        loadData();
+    }
+
+function updateTable(data) {
+                hot.loadData(data);
+                hot.
+                hot.render();
+            }
+
+
+    function loadData() {
+        fetch('mysql_JSON.php?p=' + Math.random())
+            .then(response => response.json())
+            .then(data => {
+                if (hot) {
+                    updateTable(data);
+                } else {
+                    initializeTable(data);
+                }
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    }
+
+
+    // Load data initially
+    loadData();
+    // Refresh the table every 5 seconds
+    debugPrint("before refreshTable()");
+    //setInterval(refreshTable, 10000);
+    //end of load
+    // Load data initially
+            
 });
