@@ -2,8 +2,11 @@
 <html lang="en">
 
 <head>
+    <link rel="shortcut icon" href="#">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
     <title>Plant Action Item Log</title>
     <style>
         body {
@@ -22,7 +25,12 @@
             overflow: auto;
             padding-top: 20px;
         }
-
+        .locked-cell {
+            background-color: #bbbbbb5e !important; /* Light grey background */
+            color: #000000 !important; /* Grey text */
+            border: 2px solid #000000 !important; /* Change this to your desired border color */
+            /*pointer-events: none !important; /* Disable cell interaction */
+        }
         .sidebar a {
             display: block;
             padding: 10px 15px;
@@ -138,6 +146,7 @@
 </head>
 
 <body>
+    
     <div class="sidebar">
         <h1>Links:</h1>
         <p><a href="index.html">Back to home Homepage </a></p>
@@ -153,6 +162,7 @@
         <h2 style="font-size:150%;">Note** This version is connected to MySQL </h2>
         <p>Last Refresh: 10:00 07 JUL 2024</p>
         <button id="lockbtn">Lock Cell</button>
+        <button id="unlockbtn">UnLock Cell</button>
         <p id="demo"></p>
         <!--<button onclick="saveJsonFile()">Save JSON File</button> -->
         <div id="hot"></div>
@@ -171,18 +181,8 @@
             </form>
         </div>
     </div>
-    <script>
-        // Function to prevent caching by appending a timestamp to the URL
-        function preventCaching() {
-            const timestamp = new Date().getTime();
-            document.getElementById('handsontable-css').href += '?v=' + timestamp;
-            document.getElementById('handsontable-js').src += '?v=' + timestamp;
-            const scriptInit = document.querySelector('script[src="script_init.js"]');
-            scriptInit.src += '?v=' + timestamp;
-        }
+    <script src="script_init.js"></script>
 
-        preventCaching();
-    </script>
     <script>
         var modal = document.getElementById("loginModal");
         var btn = document.getElementById("loginBtn");
@@ -204,7 +204,7 @@
         }
     </script>
         
-        <script src="script_init.js"></script>
+        
     </script>
 </body>
 
