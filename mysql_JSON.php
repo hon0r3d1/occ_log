@@ -4,8 +4,9 @@
  $username = "your_username";
  $password = "your_password";
  $dbname = "your_database";
-// Create connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+
+ // Create a connection to the MySQL database
+ $conn = new mysqli($servername, $username, $password, $dbname);
 // Check connection
 if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());
@@ -25,10 +26,11 @@ if ($result->num_rows > 0) {
         "CLOSED" => $row["CLOSED"],
         "log_num" => $row["log_num"],
         "N1" => $row["N1"],
-        "PROBLEM STATEMENT" => $row["PROBLEM_STATEMENT"],
+        "PROBLEM_STATEMENT" => $row["PROBLEM_STATEMENT"],
         "ACTIONS" => $row["ACTIONS"],
         "COMMENTS" => $row["COMMENTS"],
         "app_ID" => $row["app_ID"],
+        "locked_cells" => $row["locked_cells"],
 
         
         
