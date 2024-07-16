@@ -6,7 +6,7 @@
  $dbname = "your_database";
 
  // Create a connection to the MySQL database
- $conn = new mysqli($servername, $username, $password, $dbname);
+ $conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
 // Check connection
 if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());

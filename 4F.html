@@ -5,8 +5,8 @@
     <link rel="shortcut icon" href="#">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    
+
+
     <title>Plant Action Item Log</title>
     <style>
         body {
@@ -25,12 +25,17 @@
             overflow: auto;
             padding-top: 20px;
         }
+
         .locked-cell {
-            background-color: #bbbbbb5e !important; /* Light grey background */
-            color: #000000 !important; /* Grey text */
-            border: 2px solid #000000 !important; /* Change this to your desired border color */
+            background-color: #bbbbbb5e !important;
+            /* Light grey background */
+            color: #000000 !important;
+            /* Grey text */
+            border: 2px solid #000000 !important;
+            /* Change this to your desired border color */
             /*pointer-events: none !important; /* Disable cell interaction */
         }
+
         .sidebar a {
             display: block;
             padding: 10px 15px;
@@ -146,11 +151,11 @@
 </head>
 
 <body>
-    
+
     <div class="sidebar">
         <h1>Links:</h1>
         <p><a href="index.html">Back to home Homepage </a></p>
-        <p><a href="0CC_L0g.html">Plant Action Item Log MAIN</a></p>
+        <p><a href="OCC_LOG_MAIN.html">Plant Action Item Log MAIN</a></p>
         <p><a href="changes_log.html">Changes Log</a></p>
 
     </div>
@@ -160,9 +165,12 @@
     </div>
     <div class="content">
         <h2 style="font-size:150%;">Note** This version is connected to MySQL </h2>
-        <p>Last Refresh: 10:00 07 JUL 2024</p>
-        <button id="lockbtn">Lock Cell</button>
-        <button id="unlockbtn">UnLock Cell</button>
+        <p>Last Refresh: 16 JUL 2024</p>
+        <div id="lockButtonContainer">
+            <button id="lockbtn">Lock Cell</button>
+            <button id="unlockbtn">UnLock Cell</button>
+        </div>
+
         <p id="demo"></p>
         <!--<button onclick="saveJsonFile()">Save JSON File</button> -->
         <div id="hot"></div>
@@ -187,8 +195,8 @@
         var modal = document.getElementById("loginModal");
         var btn = document.getElementById("loginBtn");
         var span = document.getElementsByClassName("close")[0];
-        
-        
+
+
         btn.onclick = function () {
             modal.style.display = "block";
         }
@@ -203,8 +211,8 @@
             }
         }
     </script>
-        
-        
+
+
     </script>
 </body>
 

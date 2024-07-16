@@ -1,22 +1,32 @@
 <?php
 header("Content-Type: application/json");
+
 $servername = "localhost";
 $username = "your_username";
 $password = "your_password";
 $dbname = "your_database";
 
 // Create a connection to the MySQL database
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
+
 // Check connection
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+if ($conn->connect_error) {
+    die(json_encode([
+        'status' => 'error',
+        'message' => 'Database connection failed: ' . $conn->connect_error
+    ]));
 }
 
-// Output message
+// Function to check if a cell exists in the array, ignoring the first item
+function cellExists($cell, $array) {
+    for ($i = 1; $i < count($array); $i++) {
+        if ($array[$i] === $cell) {
+            return true;
+        }
+    }
+    return false;
+}
 
-//////////////////////////// 1. Add the cell as locked to MySQL ////////////////////////////
-$sql = "Select * FROM rev1";
-$result = $conn->query($sql);
 // Check if the request method is POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Get the raw POST data
@@ -31,211 +41,213 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cell = $data['cell'] ?? null;
         $user = $data['user'] ?? null;
         $type = $data['type'] ?? null;
+        $action = $data['action'] ?? null;
 
-        // Process the data (for example, you can save it to the database)
-        // For demonstration, we'll just create a response array
+        // Process the data
         $response = [
             'status' => 'success',
             'message' => 'Data received successfully',
             'receivedData' => [
                 'cell' => $cell,
                 'user' => $user,
-                'type' => $type
+                'type' => $type,
+                'action' => $action,
             ]
         ];
         $log = $response['receivedData']['cell'][0];
         $user = $response['receivedData']['user'];
-        //echo " response = " . $response['receivedData'] . "\n";
-        //echo " log = " . $log . "\n";
-        //echo " user = " . $user . "\n";
+        $cell = $response['receivedData']['cell'][1];
+        $action = $response['receivedData']['action'];
+
         $sql = "SELECT locked_cells from rev1 WHERE `log_num` = ?";
-        //echo " sql = " . $sql . "\n";
         $stmt = $conn->prepare($sql);
         $bind = $stmt->bind_param("s", $log);
+
         if ($bind === false) {
-            die("Error binding parameters: " . htmlspecialchars($stmt->error));
+            die(json_encode([
+                'status' => 'error',
+                'message' => 'Error binding parameters: ' . htmlspecialchars($stmt->error)
+            ]));
         }
-        // Execute the query
+
         if (!$stmt->execute()) {
-            die("Error executing statement: " . htmlspecialchars($stmt->error));
+            die(json_encode([
+                'status' => 'error',
+                'message' => 'Error executing statement: ' . htmlspecialchars($stmt->error)
+            ]));
         }
-        ////echo "Test 1 \n";
 
-        // Bind the result variable
         $stmt->bind_result($locked_cells_json);
-        ////echo "Test 2 \n";
 
-        // Fetch the result
         if ($stmt->fetch()) {
-            //echo "\nlocked cells = " . $locked_cells_json . "\n";
-            // Decode the JSON result to an array if necessary
             $locked_cells = json_decode($locked_cells_json, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
-                
                 $locked_cells = [true];
             }
 
-            // Ensure $locked_cells is an array
             if (!is_array($locked_cells)) {
                 $locked_cells = [];
             }
         } else {
-            //echo "\nNo results found\n";
+            $locked_cells = [true];
         }
 
         $stmt->close();
 
-
-
-
-
         $sql = "UPDATE rev1 SET `locked_cells` = ? WHERE `log_num` = ?";
-        //$sql1 = "UPDATE changes_log SET `timestamp` =?, `date` = ?, `log_NUM` = ?, `field_ID` = ?, `user` = ?, `initial` = ?,
-        //         `change_text` = ? , `old_text` = ?";
-
-        ////echo "- SQL Statement:\n    " . $sql . "\n";
-        // Prepare the SQL statement
         $stmt = $conn->prepare($sql);
-        //echo "test\n";
-        //if ($stmt1 === false) {
-        //    die("Error preparing statement: " . htmlspecialchars($conn->error));
-        //}
 
         if (!empty($locked_cells)) {
-            // Check if the entry is already part of the array
-            if (!in_array($response['receivedData']['cell'][1], $locked_cells)) {
-                // Append an entry to the array
-                $old_text = json_encode($locked_cells);
-                array_push($locked_cells, $response['receivedData']['cell'][1]);
-                $new_locked_cells_json = json_encode($locked_cells);
-                // Optional: echo for debugging
-                echo "Updated locked cells: " . json_encode($locked_cells) . "\n";
-                echo "New locked cells JSON: " . $new_locked_cells_json . "\n";
+            if (strcmp('lock', $action) === 0) {
+                if (!cellExists($cell, $locked_cells)) {
+                    array_push($locked_cells, $cell);
+                    $new_locked_cells_json = json_encode($locked_cells);
+                    $send = true;
+                } else {
+                    $new_locked_cells_json = $locked_cells_json;
+                    $send = false;
+                }
+            } else if (strcmp('unlock', $action) === 0) {
+                if (cellExists($cell, $locked_cells)) {
+                    for ($i = 1; $i < count($locked_cells); $i++) {
+                        if ($locked_cells[$i] === $cell) {
+                            unset($locked_cells[$i]);
+                            break;
+                        }
+                    }
+                    $locked_cells = array_values($locked_cells);
+                    $new_locked_cells_json = json_encode($locked_cells);
+                    $send = true;
+                } else {
+                    $new_locked_cells_json = $locked_cells_json;
+                    $send = false;
+                }
             } else {
-                // Optional: echo for debugging
-                 echo "Entry already exists in locked cells array\n";
+                die(json_encode([
+                    'status' => 'error',
+                    'message' => 'Unknown Action'
+                ]));
             }
-        }
-        
-         else {
-            ////echo "no other locked cells found \n";
+        } else {
+            $send = true;
             $old_text = "";
-            $locked_cells = $response['receivedData']['cell'][1];
-            //echo "New locked cells JSON: " . $locked_cells . "\n";
+            $locked_cells = [$cell];
+            $new_locked_cells_json = json_encode($locked_cells);
         }
 
-        
-        $change_text = json_encode($locked_cells);
-        ////echo "old text = " . $old_text . " , change_text = " . $change_text . "\n";
-        //echo "- Conn Prepared\n";
-        // Bind parameters to statement
-        $bind = $stmt->bind_param("ss", $new_locked_cells_json, $log);
+        if ($send) {
+            $change_text = $new_locked_cells_json;
+            $bind = $stmt->bind_param("ss", $new_locked_cells_json, $log);
 
-        if ($bind === false) {
-            die("Error binding parameters: " . htmlspecialchars($stmt->error) . "\n");
-        }
-        //echo "Binded Successfully\n";
-        if ($stmt->execute()) {
+            if ($bind === false) {
+                die(json_encode([
+                    'status' => 'error',
+                    'message' => 'Error binding parameters: ' . htmlspecialchars($stmt->error)
+                ]));
+            }
 
-            // Check if any rows were affected
-            if ($stmt->affected_rows === 0) {
-                //echo "No rows were updated. Please check your WHERE clause and the values of the parameters.\n";
+            if ($stmt->execute()) {
+                if ($stmt->affected_rows === 0) {
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'No rows were updated. Please check your WHERE clause and the values of the parameters.'
+                    ];
+                } else {
+                    $response = [
+                        'status' => 'success',
+                        'message' => 'Statement executed successfully! ' . $stmt->affected_rows . ' row(s) updated.'
+                    ];
+                }
             } else {
-                //echo "Statement executed successfully! " . $stmt->affected_rows . " row(s) updated.\n";
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Error updating record: ' . $conn->error
+                ];
             }
         } else {
-
-            //echo "Error updating record: " . $conn->error . "\n";
+            $response = [
+                'status' => 'error',
+                'message' => 'Action could not be completed as cell already exists or does not exist in the array.'
+            ];
         }
-    }
 
-    $stmt->close();
+        $stmt->close();
 
+        if ($send) {
+            $sql = "SELECT edit_ID FROM changes_log ORDER BY edit_ID DESC LIMIT 1";
+            $stmt = $conn->prepare($sql);
 
+            if ($stmt === false) {
+                die(json_encode([
+                    'status' => 'error',
+                    'message' => 'Error preparing statement: ' . htmlspecialchars($conn->error)
+                ]));
+            }
 
+            $stmt->execute();
 
+            if ($stmt->error) {
+                die(json_encode([
+                    'status' => 'error',
+                    'message' => 'Error executing query: ' . htmlspecialchars($stmt->error)
+                ]));
+            }
 
+            $stmt->bind_result($last_edit_ID);
+            $stmt->fetch();
+            $stmt->close();
 
+            date_default_timezone_set('America/New_York');
+            $currentDateTime = new DateTime();
+            $currentDateTime->setTimezone(new DateTimeZone('America/New_York'));
+            $new_timestamp = $currentDateTime->format('Y-m-d H:i:s');
+            $edit_ID = $last_edit_ID + 1;
+            $new_date = $currentDateTime->format('Y-m-d');
+            $field_id = -1;
 
+            $sql = "INSERT INTO changes_log (edit_ID, new_timestamp, new_date, log_NUM, field_ID, user, change_text, old_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("issiisss", $edit_ID, $new_timestamp, $new_date, $log, $field_id, $user, $change_text, $old_text);
 
+            if ($bind === false) {
+                die(json_encode([
+                    'status' => 'error',
+                    'message' => 'Error binding parameters: ' . htmlspecialchars($stmt->error)
+                ]));
+            }
 
+            if ($stmt->execute()) {
+                if ($stmt->affected_rows === 0) {
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'No rows were updated in changes_log. Please check your WHERE clause and the values of the parameters.'
+                    ];
+                } else {
+                    $response = [
+                        'status' => 'success',
+                        'message' => 'Log Change Statement executed successfully! ' . $stmt->affected_rows . ' row(s) updated.'
+                    ];
+                }
+            } else {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Error updating record in changes_log: ' . $conn->error
+                ];
+            }
 
-
-    //////////////////////////// 2. Add the action to the change log ////////////////////////////
-    /*-------------------------------FIRST SQL STATEMENT-------------------------------*/
-    $sql = "SELECT edit_ID FROM changes_log ORDER BY edit_ID DESC LIMIT 1";
-    ////echo "- SQL Statement:\n    " . $sql . "\n";
-
-    // Prepare the SQL statement
-    $stmt = $conn->prepare($sql);
-    if ($stmt === false) {
-        die("Error preparing statement: " . htmlspecialchars($conn->error));
-    }
-
-    //echo "test0\n";
-
-    // Execute the statement
-    $stmt->execute();
-    if ($stmt->error) {
-        die("Error executing query: " . htmlspecialchars($stmt->error));
-    }
-
-    // Bind the result
-    $stmt->bind_result($last_edit_ID);
-
-    // Fetch the result
-    $stmt->fetch();
-
-    ////echo "\nedit ID = " . $last_edit_ID . "\n";
-
-    $stmt->close();
-
-
-    /*-------------------------------SECOND SQL STATEMENT-------------------------------*/
-
-    date_default_timezone_set('America/New_York');
-
-
-    $currentDateTime = new DateTime();
-    $currentDateTime->setTimezone(new DateTimeZone('America/New_York'));
-    $new_timestamp = $currentDateTime->format('Y-m-d H:i:s');
-    $edit_ID = $last_edit_ID + 1;
-
-    $date = new DateTime();
-    $date->setTimezone(new DateTimeZone('America/New_York'));
-    $new_date = $date->format('Y-m-d');
-
-    $field_id = -1;
-    // Prepare the SQL statement with placeholders
-    // FIXME: add edit_ID, initials, user
-    $sql = "INSERT INTO changes_log (edit_ID, new_timestamp, new_date, log_NUM, field_ID, user, change_text, old_text) 
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-    // //echo "- SQL Statement:\n    " . $sql . "\n";
-    // Prepare the SQL statement
-    $stmt = $conn->prepare($sql);
-    ////echo "test0\n";
-    // Bind parameters
-    $stmt->bind_param("issiisss", $edit_ID, $new_timestamp, $new_date, $log, $field_id, $user, $change_text, $old_text);
-    if ($bind === false) {
-        die("Error binding parameters: " . htmlspecialchars($stmt->error));
-    }
-    //echo "Binded Successfully\n";
-    if ($stmt->execute()) {
-        // Check if any rows were affected
-        if ($stmt->affected_rows === 0) {
-            //echo "No rows were updated. Please check your WHERE clause and the values of the parameters.";
-        } else {
-            //echo "Log Change Statement executed successfully! " . $stmt->affected_rows . " row(s) updated.";
+            $stmt->close();
         }
+    } else {
+        // Handle JSON decode error
+        $response = [
+            'status' => 'error',
+            'message' => 'Invalid JSON received'
+        ];
     }
-    $stmt->close();
-} else {
-    // Handle JSON decode error
-    $response = [
-        'status' => 'error',
-        'message' => 'Invalid JSON received'
-    ];
+
+    // Send the response as JSON
+    echo json_encode($response);
 }
 
-// Send the response as JSON
-//echo "lock.php done\n";
+$conn->close();
+?>

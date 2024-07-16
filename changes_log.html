@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="shortcut icon" href="#">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="stylesheet" href="styles.css?v=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@11.1.0/dist/handsontable.full.min.css">
+    <title>Changes Log</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 200px;
+            background-color: #f0f0f0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .sidebar h1 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar a:hover {
+            background-color: #ddd;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 24px;
+        }
+
+        .filters {
+            margin-bottom: 20px;
+        }
+
+        .filters input {
+            padding: 5px;
+            margin-right: 10px;
+        }
+
+        .filters label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .filters button {
+            padding: 5px 10px;
+            background-color: #04AA6D;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #changesLogTable {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        #pagination {
+            margin-top: 10px;
+        }
+
+        .page-link {
+            cursor: pointer;
+            padding: 5px 10px;
+            background-color: #f2f2f2;
+            border: 1px solid #ccc;
+            margin-right: 5px;
+        }
+
+        .page-link.active {
+            background-color: #04AA6D;
+            color: white;
+            border: 1px solid #04AA6D;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h1>Links:</h1>
+        <p><a href="index.html">Back to Homepage</a></p>
+        <p><a href="0CC_L0g.html">Plant Action Item Log MAIN</a></p>
+        <p><a href="4F.html">Plant Action Item Log BACKUP**</a></p>
+    </div>
+
+    <div class="content">
+        <h2>Changes Log Table</h2>
+
+        <div class="filters">
+            <!-- Add filters here if needed -->
+        </div>
+
+        <div id="changesLogTable"></div>
+
+        <div id="pagination"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/handsontable@11.1.0/dist/handsontable.full.min.js"></script>
+    <script>
+        var debug = false;
+
+        function debugPrint(message) {
+            if (debug) {
+                console.log(message);
+            }
+        }
+
+        let changesLogData = [];
+        let currentPage = 1;
+        const rowsPerPage = 20;
+        let totalPages = 0;
+        let hot;
+
+        // Function to fetch JSON data from PHP script
+        function fetchChangesLogData() {
+            fetch('log.php')
+                .then(response => response.json())
+                .then(data => {
+                    changesLogData = data;
+                    initHandsontable(data); // Initialize Handsontable after fetching data
+                    totalPages = Math.ceil(changesLogData.length / rowsPerPage);
+                    renderTable(currentPage);
+                    renderPagination();
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                });
+        }
+
+        // Initialize Handsontable
+        function initHandsontable(data) {
+            const container = document.getElementById('changesLogTable');
+            debugPrint("in initHandsontable() ");
+            hot = new Handsontable(container, {
+                data: data,
+                colHeaders: ['Edit ID', 'Timestamp', 'Date', 'Log Number', 'Field ID', 'User', 'Initial', 'Change Text', 'Old Text'],
+                columns: [
+                    { data: 'edit_ID', readOnly: true },
+                    { data: 'new_timestamp', readOnly: true },
+                    { data: 'new_date', readOnly: true },
+                    { data: 'log_NUM', readOnly: true },
+                    { data: 'field_ID', readOnly: true },
+                    { data: 'user', readOnly: true },
+                    { data: 'initial', readOnly: true },
+                    { data: 'change_text', readOnly: true },
+                    { data: 'old_text', readOnly: true }
+                ],
+                colWidths: [70, 100, 100, 100, 80, 80, 70, 250, 250],
+                filters: true,
+                dropdownMenu: [
+                    'filter_by_value',
+                    'filter_action_bar'
+                ],
+                width: '100%',
+                height: 'auto',
+                autoWrapRow: true,
+                autoWrapCol: true,
+                licenseKey: 'non-commercial-and-evaluation' // for non-commercial use only
+            });
+        }
+
+        // Render table based on current page
+        function renderTable(page) {
+            const startIndex = (page - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+            const pageData = changesLogData.slice(startIndex, endIndex);
+
+            hot.loadData(pageData);
+        }
+
+        // Render pagination links
+        function renderPagination() {
+            const paginationElement = document.getElementById('pagination');
+            paginationElement.innerHTML = '';
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageLink = document.createElement('span');
+                pageLink.textContent = i;
+                pageLink.classList.add('page-link');
+                if (i === currentPage) {
+                    pageLink.classList.add('active');
+                }
+                pageLink.addEventListener('click', () => {
+                    currentPage = i;
+                    renderTable(currentPage);
+                    updatePaginationUI();
+                });
+                paginationElement.appendChild(pageLink);
+            }
+        }
+
+        // Update active page style
+        function updatePaginationUI() {
+            const pageLinks = document.querySelectorAll('.page-link');
+            pageLinks.forEach(link => {
+                const pageNumber = parseInt(link.textContent);
+                if (pageNumber === currentPage) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // Fetch data when the page loads
+        document.addEventListener('DOMContentLoaded', fetchChangesLogData);
+    </script>
+    
+</body>
+
+</html>

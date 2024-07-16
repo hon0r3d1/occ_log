@@ -1,0 +1,49 @@
+OCC LOG Update 1.1.1
+ 16 JUL, 2024 - Ahjin Dev Team
+
+CODE
+  GENERAL
+    - corrected several typos affecting locking of cells
+	- corrected an issue where attempting to lock a cell that was already locked,
+	  removed all locked cells for that row
+  	dump.sql (Version 1.1.1)
+	- reset.
+  EXISTING
+	lock.php  (Update 1.1.1)
+	- added handling for unlocking cells
+      o similar in nature to capabilities of locking cells
+	script_init.js (Update 1.1.1)
+	- added the ability to unlock cells
+      o 
+	- added indicator on webpage to indicate success of request
+
+
+	
+	changes_log (Update 1.1.1) **BETA
+	- Added Filter Rows functionality
+	  o no special formatting has bee added for different data types
+	- Handsontable Migration
+	- Render Pagination 
+	  o renderPagination calculates the number of pages based on the filtered 
+	    data length divided by pageSize. It creates pagination buttons and adds 
+		event listeners to switch pages.
+
+
+	script_init.js (Update 1.1.1)
+	- Resolved Various Errors and Warnings
+ 	  o afterOnCellMouse will only be called if logged in to an account. 	    
+      Previously would be called but no visual changes would occur unless 	    
+      logged in
+ 	  o lockCellsBasedOnColumn no longer returns error on empty array of no 	    
+      locked cells
+	- Any reference of the column "PROLBEM STATEMENT" adjusted to 	  	  
+    "PROLBEM_STATEMENT"
+
+  KNOWN ISSUES
+	- Locked Cells will incorrectly reassign themselves if rows are  	  
+      expanded 
+
+COMING SOON
+  ASP.NET Migration
+    - code will be transitioning over to ASP.NET also known as MICROSOFT.net
+	- Looking at resetting contents of dump.sql to standard values

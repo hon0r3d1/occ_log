@@ -2,8 +2,22 @@ var boldRenderer = function (instance, td, row, col, prop, value, cellProperties
     Handsontable.renderers.TextRenderer.apply(this, arguments);
     td.style.fontWeight = 'bold';
 };
-
-var debug = 0; //change to 1 for debug console logs
+var columnMap = {
+    'CLOSED': 1,
+    'LOG #': 2,
+    'N1': 3,
+    'PROBLEM_STATEMENT': 4,
+    'ACTION': 5
+};
+const columnIndexArray = [
+    null, // placeholder for index 0
+    'CLOSED',
+    'log_num',
+    'N1',
+    'PROBLEM_STATEMENT',
+    'ACTION'
+];
+var debug = 1; //change to 1 for debug console logs
 function debugPrint(message) {
     if (debug) {
         console.log(message);
@@ -25,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var unlockButton = document.getElementById('unlockbtn');
     var hot; // Declare hot as a global variable
     lockButton.addEventListener('click', cell_lock);
-    //unlockButton.addEventListener('click', uncell_lock);
+    unlockButton.addEventListener('click', cell_unlock);
 
     // Handle the form submission
     loginForm.addEventListener('submit', function (event) {
@@ -57,7 +71,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch(error => console.error('Error:', error));
     });
 
-
+    // Sends request to lock
     function cell_lock() {
         debugPrint("in cell_lock function-test");
         debugPrint("Username = " + user_data[0] + " , Type= " + user_data[1] + " , Cell = " + current_cell);
@@ -67,6 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "cell": current_cell,
                 "user": user_data[0],
                 "type": user_data[1],
+                "action": "lock",
 
 
             }
@@ -76,7 +91,8 @@ document.addEventListener("DOMContentLoaded", function () {
             xhr.setRequestHeader("Content-Type", "application/json");
             xhr.onreadystatechange = function () {
                 if (xhr.readyState == 4 && xhr.status == 200) {
-                    console.log(xhr.responseText);
+                    var response = JSON.parse(xhr.responseText);
+                    displayStatusMessage(response.status, response.message);
                 }
             };
             xhr.send(JSON.stringify(target));
@@ -88,8 +104,61 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         debugPrint("TEST--EOF");
     }
+    // Sends request to lock
+    function cell_unlock() {
+        debugPrint("in cell_unlock function-test");
+        debugPrint("Username = " + user_data[0] + " , Type= " + user_data[1] + " , Cell = " + current_cell);
+        if (user_data[1] == "admin") {
+            debugPrint("Account Approved");
+            var target = {
+                "cell": current_cell,
+                "user": user_data[0],
+                "type": user_data[1],
+                "action": "unlock",
 
 
+            }
+
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "lock.php", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState == 4 && xhr.status == 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    displayStatusMessage(response.status, response.message);
+                }
+            };
+            xhr.send(JSON.stringify(target));
+            debugPrint("Sent request");
+
+        }
+        else {
+            debugPrint("WARNING: Invalid Credentials\n");
+        }
+        debugPrint("TEST--EOF");
+    }
+    // Send message to user based on success
+    function displayStatusMessage(status, message) {
+        // Create a new div element
+        var statusMessage = document.createElement("div");
+    
+        // Set the text and style based on the status
+        statusMessage.textContent = (status === 'success' ? 'Success: ' : 'Error: ') + message;
+        statusMessage.style.color = (status === 'success' ? 'green' : 'red');
+        statusMessage.style.fontWeight = 'bold';
+        statusMessage.style.marginTop = '10px';
+    
+        // Find the lock button container and append the message
+        var buttonContainer = document.getElementById('lockButtonContainer'); // Adjust this selector based on your HTML structure
+        buttonContainer.appendChild(statusMessage);
+    
+        // Remove the message after 7 seconds
+        setTimeout(function () {
+            statusMessage.remove();
+        }, 7000);
+    }
+
+    // Sends request to change cell text
     function updateDatabase() {
 
         var xhr = new XMLHttpRequest();
@@ -163,7 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     bindRowsWithHeaders: true,
                     filters: true,
                     hiddenColumns: {
-                        columns: [6,7], // Hides last column
+                        columns: [6, 7], // Hides last column
                         indicators: true // Show the indicators
                     },
                     comments: !isLoggedIn,
@@ -199,10 +268,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     },
 
                     afterOnCellMouseDown: function (event, coords, TD) {
+                        var cellMeta = hot.getCellMeta(coords.row, coords.col);
+                        debugPrint("col[" + coords.col + "], row[" + coords.row + "] ");
+                        debugPrint(jsonData[coords.row]['log_num']);
+                        debugPrint(columnIndexArray[coords.col]);
+                        current_cell = [jsonData[coords.row]['log_num'], columnIndexArray[coords.col]];
+                        debugPrint(current_cell);
                         if (!(coords.col === 0 || coords.col === 2 || coords.col === 6)) {
-                            
 
-                            if (event.detail === 2 && isLoggedIn) {
+
+                            //current_cell = [json]
+                            if (event.detail === 2 && isLoggedIn && cellMeta.className !== 'locked-cell') {
                                 hot.setCellMeta(coords.row, coords.col, 'readOnly', false);
                                 hot.render();
                                 hot.selectCell(coords.row, coords.col);
@@ -230,25 +306,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 var mergeCellsPlugin = hot.getPlugin('mergeCells');
                 function lockCellsBasedOnColumn(columnIndex) {
                     // Define a mapping of column names to their indices
-                    var columnMap = {
-                        'CLOSED?': 1,
-                        'LOG #': 2,
-                        'N1': 3,
-                        'Problem Statement': 4,
-                        'Action': 5
-                    };
+
                     debugPrint("in lockCells Function");
                     //debugPrint(data.length);
-                    for (var rowIndex = 0; rowIndex < data.length; rowIndex++) {
+                    for (var rowIndex = 0; rowIndex < activeData.length; rowIndex++) {
                         var cellValue = jsonData[rowIndex]['locked_cells'];
-                        //debugPrint("bump 0." + rowIndex);
-                        //debugPrint(cellValue);
+                        debugPrint("bump 0." + rowIndex);
+                        debugPrint(cellValue);
 
                         // Assuming inputString is '[true,"log_num","Problem Statement"]'
                         try {
                             // Use JSON.parse() to convert the string to an array
                             let parsedArray = JSON.parse(cellValue);
-
+                            debugPrint(parsedArray);
                             // parsedArray will now be an actual JavaScript array
                             // You can now iterate through it or perform any operations needed
                             for (let i = 0; i < parsedArray.length; i++) {
@@ -256,24 +326,24 @@ document.addEventListener("DOMContentLoaded", function () {
                             }
 
                             // Return the parsed array if needed
-                            cellValue =  parsedArray;
-                            
-                            
-                            
+                            cellValue = parsedArray;
+
+
+
                         } catch (error) {
-                           // console.error('Error parsing array:', error);
-                            return []; // Return an empty array or handle the error as needed
+                            // console.error('Error parsing array:', error);
+                            // return []; // Return an empty array or handle the error as needed
                         }
 
-                        debugPrint((cellValue[0]));
-                        if (Array.isArray(cellValue) && cellValue[0] === true) {
-                            //debugPrint("bump 1." + rowIndex + ".b");
-                            for (var i = 1; i < cellValue.length; i++) {
-                                //debugPrint("bump 1." + i);
+                        if (cellValue) { debugPrint((cellValue[0])); }
+                        if (Array.isArray(cellValue) /*&& cellValue[0] === true*/) {
+                            debugPrint("bump 1." + rowIndex + ".b");
+                            for (var i = 0; i < cellValue.length; i++) {
+                                debugPrint("bump 1." + i);
                                 var colNameToLock = cellValue[i];
                                 var colIndexToLock = columnMap[colNameToLock];
-                                debugPrint("Row["+rowIndex+"] " +colNameToLock);
-                                
+                                debugPrint("Row[" + rowIndex + "] " + colNameToLock);
+                                debugPrint(colIndexToLock);
                                 if (colIndexToLock !== undefined) {
                                     debugPrint("locking cell " + columnMap[colNameToLock]);
                                     hot.setCellMeta(rowIndex, colIndexToLock, 'className', 'locked-cell');
@@ -285,9 +355,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     hot.render();
                 }
 
-                // Call the function on startup for a specific column index
-                var columnToCheck = 7; // col 7 contains this info
-                lockCellsBasedOnColumn(columnToCheck);
+                // Call the function on startup for a specific column index 
+                var columnToCheck = 7; // col 7 contains this info 
+                lockCellsBasedOnColumn(columnToCheck); 
 
 
 
@@ -370,7 +440,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                 }
 
                             }
-                          
+
                         }
                     }
 
@@ -437,27 +507,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     //logRowsWithChildren(activeData);
                 }
-                
-    
-                
+
+
+
 
             })
             .catch(error => console.error('Error fetching JSON:', error));
     }
-    
+
     // Initial table setup
-    
+
     function refreshTable() {
         const d = new Date();
-        debugPrint("refreshing table at"+d.getSeconds());
+        debugPrint("refreshing table at" + d.getSeconds());
         loadData();
     }
 
-function updateTable(data) {
-                hot.loadData(data);
-                hot.
-                hot.render();
-            }
+    function updateTable(data) {
+        hot.loadData(data);
+        hot.
+            hot.render();
+    }
 
 
     function loadData() {
@@ -481,5 +551,5 @@ function updateTable(data) {
     //setInterval(refreshTable, 10000);
     //end of load
     // Load data initially
-            
+
 });
