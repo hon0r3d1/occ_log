@@ -1,0 +1,18 @@
+OCC LOG Update 1.2.0
+ 09 AUG, 2024 - Ahjin Dev Team
+
+CODE
+  GENERAL
+    - A lot was changed but official notes will be released after ASP 
+	  file conversion on new server or item.html, 4F.html is corrected
+	- Temp Log for update due to time restraints. Acts as a buffer 
+	  to keep history of updates
+
+  KNOWN ISSUES
+	- Locked Cells do not properly work for last row of table nor comment
+	  or children rows
+
+COMING SOON
+  ASP.NET Migration
+    - code will be transitioning over to ASP.NET also known as MICROSOFT.net
+	- Looking at resetting contents of dump.sql to standard values
