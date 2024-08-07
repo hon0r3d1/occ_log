@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handsontable with Expand/Collapse Buttons for Nested Rows</title>
+    <!-- Include Handsontable CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+    <!-- Include Handsontable JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+</head>
+<body>
+    <div id="hot"></div>
+    
+    <button id="filter">Toggle Rows</button>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        // 1. Create two copies of data that are initially identical
+        var data = [{
+            ID: '1',
+            first_name: null,
+            last_name: null,
+            age: null,
+            __children: [
+                {
+                    first_name: 'John',
+                    last_name: 'Doe',
+                    age: '32',
+
+                },  
+                {
+                    first_name: 'Jane',
+                    last_name: 'Smith',
+                    age: '27',
+                },
+                {
+                    first_name: 'James',
+                    last_name: 'Johnson',
+                    age: '45',
+                },
+            ],
+        },];
+        var activedata = [...data];
+
+
+            var x = 0;
+            var c = 2;
+            var container = document.getElementById('hot');
+            var hot = new Handsontable(container, {
+                licenseKey: 'non-commercial-and-evaluation',
+                data: activedata,
+                rowHeaders: true,
+                colHeaders: ['ID', 'first_name', 'last_name','age'],
+                hiddenRows: {
+                    rows: [c],
+                },
+                nestedRows: true,
+                contextMenu: ['hidden_rows_show','hidden_rows_hide'],
+                bindRowsWithHeaders: true,
+                filters: true,
+                dropdownMenu: true
+                // Add a custom renderer for nested rows
+
+            });
+            const plugin = hot.getPlugin('hiddenRows');
+            
+            // Function to update activeData and hide rows where age is greater than 30
+            function filterRows() {
+                activeData = data.filter(row => row[2] <= 30); // Filter rows where age <= 30
+                hotInstance.updateSettings({ data: activedata }); // Update Handsontable
+                console.log("updating rows\n");
+            }
+
+            function toggle_rows() {
+            if (x){
+                console.log("Closing Row 2\n");
+                
+            }
+            else {
+                console.log("Opening Row 2\n");
+                
+                x = 1; //open
+            }
+            // Add event listener to the button
+            hotInstance.updateSetings({data: activedata});
+        }
+        document.getElementById('filter').addEventListener('click', filterRows);
+        });
+    </script>
+</body>
+</html>

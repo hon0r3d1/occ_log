@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Handsontable Example</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+</head>
+<body>
+  <div id="example"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const data = [
+        ['A1', 'B1', 'C1'],
+        ['A2', 'B2', 'C2'],
+        ['A3', 'B3', 'C3']
+      ];
+
+      const container = document.getElementById('example');
+      const hot = new Handsontable(container, {
+        data: data,
+        colHeaders: true,
+        rowHeaders: true,
+        mergeCells: [
+          { row: 0, col: 0, rowspan: 2, colspan: 2 }
+        ]
+      });
+
+      // Function to clear the table and remove all formatting
+      function clearTable() {
+        hot.clear(); // Clear all cell data
+
+        // Get the mergeCells plugin
+        const plugin = hot.getPlugin('mergeCells');
+        // Unmerge all merged cells
+        const mergedCells = plugin.mergedCellsCollection.mergedCells;
+        while (mergedCells.length > 0) {
+          const cell = mergedCells.pop();
+          plugin.unmergeRange(cell);
+        }
+
+        // Optionally reset cell properties to default
+        hot.updateSettings({
+          cells: function(row, col) {
+            return {};
+          }
+        });
+
+        // Redraw the table
+        hot.render();
+      }
+
+      // Call the function to clear the table and remove formatting
+      clearTable();
+    });
+  </script>
+</body>
+</html>

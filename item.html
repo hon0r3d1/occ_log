@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Details</title>
+    <style> /*FIXME#3: Add styling to the page. Be sure to keep it similar to 4F.html, etc.*/</style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Get log_num from the query string
+            const urlParams = new URLSearchParams(window.location.search);
+            const logNum = urlParams.get('log');
+
+            // Fetch log details from item.php
+            // FIXME#2: Remove  fetch as needed. There is no need to display the information twice
+            fetch(`item.php?log=${logNum}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    jsonData = data;
+                    // Display the data on the page
+                    const logDetails = document.getElementById('log-details');
+                    if (data.error) {
+                        logDetails.textContent = `Error: ${data.error}`;
+                    } else if (data.message) {
+                        logDetails.textContent = data.message;
+                    } else {
+                        logDetails.innerHTML = `
+                            <h2>Log Number: ${data.log_num}</h2>
+                            <p><strong>CLOSED:</strong> ${data.CLOSED}</p>
+                            <p><strong>N1:</strong> ${data.N1}</p>
+                            <p><strong>PROBLEM STATEMENT:</strong> ${data.PROBLEM_STATEMENT}</p>
+                            <p><strong>ACTIONS:</strong> ${data.ACTIONS}</p>
+                            <p><strong>COMMENTS:</strong> ${data.COMMENTS}</p>
+                            
+                            
+                            <p><strong>LOCKED CELLS:</strong> ${data.locked_cells}</p>
+                            <p><strong>LEADER:</strong> ${data.leader}</p>
+                            <p><strong>ASSIGNED TO:</strong> ${data.assigned_to}</p>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    const logDetails = document.getElementById('log-details');
+                    logDetails.textContent = `Error fetching log details: ${error.message}`;
+                });
+            /* FIXME#1.A: Impliment item.html as a handsontable similar to what the main list uses. I've provided 
+                          the frame for the first couple of rows.
+                HINT: There will be no children rows (dropdown rows) so any coding related to that can be
+                      moved. You only need to include the data from PSEG Technical Template
+            
+            */ 
+            /* FIXME#1.B: Impliment Missing functions from 4F.html. You probably notice that there are 
+                          several functions missing to make the hands on table generate
+
+                          -table_init(): this one you will need to change the skeleton of to match
+                                         what the page should look like. Remember, the purpose of this
+                                         is to be an array representation of where the data is in the table.
+                          -debugPrint()
+                          -....()
+                          -....()
+                          
+                          
+            */
+            function initializeTable(data) {
+                fetch(`item.php?log=${logNum}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        jsonData = data;
+
+                        activeData = JSON.parse(JSON.stringify(jsonData));
+                        debugPrint("Active Data");
+                        //debugPrint(activeData);
+                        table_init(activeData);
+
+                        var container = document.getElementById('hot');
+                        hot = new Handsontable(container, {
+                            licenseKey: 'non-commercial-and-evaluation',
+                            data: activeData,
+                            rowHeaders: false,
+                            colHeaders: [null, 'CLOSED?', 'LOG #', 'N1', 'PROBLEM STATEMENT', 'ACTIONS', 'app_ID (Read Only)', 'locked_cells (Read Only'],
+                            columns: [
+                                { data: null, renderer: buttonRenderer, readOnly: true },
+                                {
+                                    data: 'CLOSED',
+                                    readOnly: !isLoggedIn,
+                                    type: 'dropdown',
+                                    source: ['YES', 'NO', 'TRACKING']
+                                },
+                                {
+                                    data: 'log_link',
+                                    readOnly: true
+                                },
+
+                                { data: 'N1', readOnly: !isLoggedIn },
+                                { data: 'PROBLEM_STATEMENT', readOnly: !isLoggedIn },
+                                { data: 'ACTIONS', readOnly: !isLoggedIn },
+                                { data: 'app_ID', readOnly: true }, //used for sorting
+                                { data: 'locked_cells', readOnly: true }, //locked cells func
+                                { //data remains here primarily for function calls
+                                    data: 'log_num',
+                                    readOnly: true
+                                },
+                            ],
+
+                            colWidths: [50, 90, 50, 100, 300, 400, 200],
+                            manualColumnMove: true,
+                            autoWrapRow: true,
+                            autoWrapCol: true,
+                            nestedRows: true,
+                            mergeCells: true,
+                            bindRowsWithHeaders: true,
+                            filters: true,
+                            hiddenColumns: {
+                                columns: [6, 7, 8], // Hides last column
+                                //indicators: true // Show the indicators
+                            },
+                            comments: !isLoggedIn,
+                            contextMenu: ['copy', 'commentsAddEdit', 'commentsRemove', 'commentsReadOnly'],
+                            cells: function (row, col) {
+                                var cellProperties = {};
+                                var rowData = this.instance.getSourceDataAtRow(row);
+                                if (rowData.isChild) {
+                                    //var row_new = parseInt(rowby_pos(current_cell_pos[0] + 1,current_cell_pos[1]).slice(1, 2)[0]);
+
+                                    if (col === 3) {
+                                        cellProperties.readOnly = !isLoggedIn;
+
+                                    }
+                                    else {
+
+                                        cellProperties.readOnly = true;
+                                    }
+                                    // Example: make child rows read-only
+                                    //debugPrint("rowData.isChild");
+                                    //debugPrint(rowData);
+                                    cellProperties.renderer = 'html'; // Apply custom renderer for child rows
+                                    if (col === 1) { // Disable dropdown for CLOSED column in child rows
+                                        cellProperties.type = 'text';
+                                    }
+
+                                }
+                                else { // re-enable parent row configs
+                                    if (col === 0) {
+                                        cellProperties.renderer = buttonRenderer;
+                                    }
+                                    if (col === 1) {
+                                        cellProperties.data = 'CLOSED';
+                                        cellProperties.type = 'dropdown';
+                                        cellProperties.source = ['YES', 'NO', 'TRACKING'];
+                                        cellProperties.readOnly = !isLoggedIn;
+                                        cellProperties.renderer = 'dropdown';
+                                    }
+                                    if (col === 2) {
+                                        cellProperties.renderer = 'html';
+                                    }
+                                }
+
+
+                                return cellProperties;
+                            },
+
+                            afterOnCellMouseDown: function (event, coords, TD) {
+                                var cellMeta = hot.getCellMeta(coords.row, coords.col);
+
+
+                                current_cell_pos = [coords.row, coords.col];
+                                //console.log("Current Cell Position:" + current_cell_pos);
+                                var row_new = parseInt(rowby_pos(current_cell_pos)[0].slice(1, 2));
+                                var col_name = rowby_pos(current_cell_pos)[1];
+                                //console.log(ECC_TABLE[row_new]);
+
+
+                                //console.log(coords.col);
+                                if (row_new) { // FIXME - Check for children rows properly
+                                    current_cell = [jsonData[row_new]['log_num'], columnIndexArray[coords.col]];
+                                }
+
+                                if (!(coords.col === 0 || coords.col === 2 || coords.col === 6)) {
+
+                                    //if((coords.col !==3 && col_name ==='COMMENTS' ))
+                                    if (event.detail === 2 && isLoggedIn && (cellMeta.className !== 'locked-cell')) {
+                                        console.log(col_name);
+                                        //console.log(cellMeta.className);
+                                        hot.setCellMeta(coords.row, coords.col, 'readOnly', false);
+                                        hot.render();
+                                        hot.selectCell(coords.row, coords.col);
+                                        //hot.getActiveEditor().beginEditing();
+                                    }
+                                }
+                            },
+                            afterChange: function (changes, source) {
+                                if (source === 'edit' && changes) {
+                                    changes.forEach(([row, prop, oldValue, newValue]) => {
+                                        if (oldValue.trimStart() !== newValue.trimStart()) {
+
+                                            var row_new = parseInt(rowby_pos(current_cell_pos)[0].slice(1, 2));
+                                            var col_name = rowby_pos(current_cell_pos)[1];
+                                            //console.log("Row = "+row_new+", Col ="+col_name);
+                                            //console.log("New Value = "+newValue);
+                                            //console.log("Old Value = "+oldValue);
+                                            //printLetterDifferences(oldValue, newValue);
+                                            if (col_name === 'COMMENTS') {
+                                                jsonData[row_new]['COMMENTS'] = newValue;
+
+
+                                            } else {
+                                                jsonData[row_new][prop] = newValue;
+
+
+                                            }
+                                            debugPrint("Updating Dtabase");
+                                            updateDatabase();
+                                        }
+                                    });
+                                }
+                            },
+                        });
+
+                        mergeCellsPlugin = hot.getPlugin('mergeCells');
+                        function lockCellsBasedOnColumn(columnIndex) {
+                            // Define a mapping of column names to their indices
+
+                            debugPrint("in lockCells Function");
+                            //debugPrint(data.length);
+                            for (var rowIndex = 0; rowIndex < activeData.length; rowIndex++) {
+                                var cellValue = jsonData[rowIndex]['locked_cells'];
+                                //debugPrint("bump 0." + rowIndex);
+                                //debugPrint(cellValue);
+
+                                // Assuming inputString is '[true,"log_num","Problem Statement"]'
+                                try {
+                                    // Use JSON.parse() to convert the string to an array
+                                    let parsedArray = JSON.parse(cellValue);
+                                    //debugPrint(parsedArray);
+                                    // parsedArray will now be an actual JavaScript array
+                                    // You can now iterate through it or perform any operations needed
+                                    for (let i = 0; i < parsedArray.length; i++) {
+                                        //// console.log(parsedArray[i]);
+                                    }
+
+                                    // Return the parsed array if needed
+                                    cellValue = parsedArray;
+
+
+
+                                } catch (error) {
+                                    // console.error('Error parsing array:', error);
+                                    // return []; // Return an empty array or handle the error as needed
+                                }
+
+                                if (cellValue) {
+                                    //debugPrint((cellValue[0])); 
+                                }
+                                if (Array.isArray(cellValue) /*&& cellValue[0] === true*/) {
+                                    //debugPrint("bump 1." + rowIndex + ".b");
+                                    for (var i = 0; i < cellValue.length; i++) {
+                                        //debugPrint("bump 1." + i);
+                                        var colNameToLock = cellValue[i];
+                                        var colIndexToLock = columnMap[colNameToLock];
+                                        //debugPrint("Row[" + rowIndex + "] " + colNameToLock);
+                                        //debugPrint(colIndexToLock);
+                                        if (colIndexToLock !== undefined) {
+                                            //debugPrint("locking cell " + columnMap[colNameToLock]);
+                                            cell_attribute(rowIndex, colIndexToLock, "locked", true);
+                                            hot.setCellMeta(rowIndex, colIndexToLock, 'className', 'locked-cell');
+                                            hot.render();
+                                        }
+                                    }
+                                }
+                            }
+                            debugPrint(ECC_TABLE);
+                            hot.render();
+                        }
+
+                        // Call the function on startup for a specific column index 
+                        var columnToCheck = 7; // col 7 contains this info 
+                        lockCellsBasedOnColumn(columnToCheck);
+
+
+
+
+
+
+
+
+
+                    })
+                    .catch(error => console.error('Error fetching JSON:', error));
+            }
+
+            function loadData() {
+        fetch('mysql_JSON.php?p=' + Math.random())
+            .then(response => response.json())
+            .then(data => {
+                if (hot) {
+                    updateTable(data);
+                } else {
+                    initializeTable(data);
+                }
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    }
+
+
+    // Load data initially
+    loadData();
+        });
+    </script>
+</head>
+
+<body>
+    <h1>Log Details</h1>
+    <div id="log-details">Loading...</div>
+</body>
+
+</html>

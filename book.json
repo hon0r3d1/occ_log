@@ -1,0 +1,50 @@
+[
+    {
+        "CLOSED": "NO",
+        "log_num": "7",
+        "N1": "21221221",
+        "PROBLEM STATEMENT": "The ESP (Electrostatic Precipitator) is showing signs of reduced efficiency, leading to higher particulate matter emissions.",
+        "ACTIONS": "(1) Investigate cause of inefficiency. Assign to: John Smith, Due: June 14, 2024 \r\n(2) Conduct preventative maintenance on ESP components. Assign to: Maintenance Team, Due: June 21, 2024",
+        "COMMENTS": " Performed routine boiler inspection. No signs of leaks or scaling. Flue gas readings within normal parameters.  |"
+    },
+    {
+        "CLOSED": "YES",
+        "log_num": "8",
+        "N1": "21289401",
+        "PROBLEM STATEMENT": "Unusual fluctuations in boiler water pressure have been detected.",
+        "ACTIONS": "(1) Analyze pressure sensor data to identify source of fluctuation. Assign to: Jane Doe, Due: June 7, 2024\r\n(2) Prepare for potential boiler shutdown if pressure instability persists. Assign to: Operations Team, Due: June 10, 2024",
+        "COMMENTS": " Responded to a pressure fluctuation alarm in the condenser cooling system. Identified a partially blocked intake valve. Manually cleared blockage and verified stable pressure readings.  |"
+    },
+    {
+        "CLOSED": "YES",
+        "log_num": "11",
+        "N1": "23150789",
+        "PROBLEM STATEMENT": "Coal quality analysis indicates higher than usual moisture content, potentially impacting combustion efficiency.",
+        "ACTIONS": "(1) Secure alternative coal source with lower moisture content. Assign to: Procurement Department, Due: June 12, 2024\r\n(2)  Adjust burner settings to optimize combustion for higher moisture coal. Assign to: Plant Engineer, Due: June 19, 2024",
+        "COMMENTS": " Reviewed coal quality reports. Moisture content slightly higher than usual. Adjusted burner settings to optimize combustion efficiency.  |"
+    },
+    {
+        "CLOSED": "TRACKING",
+        "log_num": "32",
+        "N1": "23871254",
+        "PROBLEM STATEMENT": "A malfunctioning sensor in the condenser cooling water system is providing unreliable temperature readings.",
+        "ACTIONS": "(1) Replace faulty sensor with a calibrated unit. Assign to: Maintenance Team, Due: June 26, 2024\r\n(2) Implement temporary manual monitoring of cooling water temperature. Assign to: Plant Operator, Due: June 21, 2024",
+        "COMMENTS": " Conducted preventative maintenance on the electrostatic precipitator (ESP). Replaced worn electrodes and verified improved efficiency through emissions readings. |"
+    },
+    {
+        "CLOSED": "TRACKING",
+        "log_num": "50",
+        "N1": "24198026",
+        "PROBLEM STATEMENT": "Abnormal vibration detected in the turbine, potentially indicating a bearing issue.",
+        "ACTIONS": "(1)  Schedule in-depth turbine inspection to diagnose vibration source. Assign to: Vibration Analyst, Due: July 3, 2024\r\n(2) Prepare for potential turbine shutdown if vibration worsens. Assign to: Operations Manager, Due: June 28, 2024",
+        "COMMENTS": " Monitored turbine performance data. Noticed a slight increase in vibration levels. Scheduled a detailed inspection for tomorrow morning. |"
+    },
+    {
+        "CLOSED": "TRACKING",
+        "log_num": "51",
+        "N1": "26035172",
+        "PROBLEM STATEMENT": "Coal supply chain disruption due to unforeseen transportation delays.",
+        "ACTIONS": "(1)  Identify alternative coal source to maintain plant operation. Assign to: Supply Chain Manager, Due: June 5, 2024\r\n(2) Implement coal rationing procedures to conserve existing stockpile. Assign to: Plant Manager, Due: June 10, 2024",
+        "COMMENTS": " Handed over shift duties to night crew. Discussed condenser cooling system issue and planned turbine inspection. |"
+    }
+]

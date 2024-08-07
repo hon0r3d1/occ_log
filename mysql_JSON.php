@@ -1,4 +1,4 @@
- <?php
+<?php
  header('Content-Type: application/json');
  $servername = "localhost";
  $username = "your_username";
@@ -31,6 +31,8 @@ if ($result->num_rows > 0) {
         "COMMENTS" => $row["COMMENTS"],
         "app_ID" => $row["app_ID"],
         "locked_cells" => $row["locked_cells"],
+        
+        "log_link" => $row["log_link"],
 
         
         

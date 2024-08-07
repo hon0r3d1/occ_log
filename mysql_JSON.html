@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+    .json-string {
+        color: #f00; /* Red color for strings */
+    }
+    .json-punctuation {
+        color: #00f; /* Blue color for punctuation [ { ] } */
+    }
+    .json-number {
+        color: #080; /* Green color for numbers */
+    }
+</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display JSON from MySQL Output</title>
+</head>
+<body>
+    <h2>Run PHP Script</h2>
+    <button onclick="runPHP()">Run "mysql_JSON.php" Script</button>
+    <div id="output"></div>
+
+    <script>
+        function runPHP() {
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", "mysql_JSON.php", true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState == 4 && xhr.status == 200) {
+                    document.getElementById("output").innerHTML = xhr.responseText;
+                }
+            };
+            xhr.send();
+        }
+    </script>
+</body>
+</html>
