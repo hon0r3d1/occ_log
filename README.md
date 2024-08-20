@@ -1,26 +1,76 @@
 
-# Log Item Tracker
+# ECC LOG
 
-The Log Item Tracker is a robust application designed to accurately track changes to log items by field, user, and timestamp. It provides a seamless and conflict-free 
-editing experience, ensuring multiple users can edit information without interfering with each other. The application also offers real-time visibility into who is 
-currently editing a cell. Access control is enforced so that only users with proper credentials can edit items. The user interface is designed to be intuitive and easy
-to use for anyone.
+Legacy ECC LOG in MS Access and OneNote suffered from freezing, duplicate and lost data, and observer access.
+Created a web service allowing users to easily manage the ECC LOG.
+Features such as ReadOnly/Write Access, Edit Logs, 'Locking' Cells, etc. 
 
+This version of the ECC LOG is a robust application designed to accurately track changes to log items by field, user, and timestamp. It provides a seamless and conflict-free editing experience, ensuring multiple users can edit information without interfering with each other. The application also offers real-time visibility into who is currently editing a cell. Access control is enforced so that only users with proper credentials can edit items. The user interface is designed to be intuitive and easy to use for anyone.
 
 ## Authors
 
 - [@hon0r3d1 ](https://github.com/hon0r3d1)
 
+# Update package list and install MySQL
+sudo apt update && sudo apt install -y mysql-server
 
-## Installation
+# Secure MySQL installation
+sudo mysql_secure_installation
 
-Install my-project with npm
+# Install phpMyAdmin
+sudo apt install -y phpmyadmin
+
+# Install MinIO
+wget https://dl.min.io/server/minio/release/linux-amd64/minio
+chmod +x minio
+sudo mv minio /usr/local/bin/
+
+# Install MinIO Client (mc)
+wget https://dl.min.io/client/mc/release/linux-amd64/mc
+chmod +x mc
+
+sudo mv mc /usr/local/bin/
+
+# Install AWS SDK for PHP:
+composer require aws/aws-sdk-php
+
+# If Missing PHP Extensions
+sudo apt update \
+sudo apt install php-curl php-xml\
+sudo service apache2 restart\
+composer require aws/aws-sdk-php
+
+
+# Clone the repository
+git clone https://github.com/your-repo.git && cd your-repo
+
+# Start MySQL service
+sudo service mysql start
+
+# (Optional) Start Apache service if using phpMyAdmin with Apache
+sudo service apache2 start
+## Configuration
+
+After installing MinIO, configure it as follows:
 
 ```bash
-  npm install my-project
-  cd my-project
-```
-    
+# Start MinIO Server
+minio server /mnt/data
+
+# Change Default Credentials
+export MINIO_ROOT_USER=newusername
+export MINIO_ROOT_PASSWORD=newpassword
+# Restart MinIO with the new credentials
+minio server /mnt/data
+
+# Configure MinIO Client (`mc`)
+mc alias set myminio http://localhost:9000 newusername newpassword
+
+# Access MinIO WebUI at:
+# URL: http://localhost:43497
+# User: newusername
+# Pass: newpassword
+
 ## Features
 
 - Light/dark mode toggle
