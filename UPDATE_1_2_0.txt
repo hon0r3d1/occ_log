@@ -1,18 +1,32 @@
 OCC LOG Update 1.2.0
- 09 AUG, 2024 - Ahjin Dev Team
+ 27 AUG, 2024 - Ahjin Dev Team
 
 CODE
   GENERAL
-    - A lot was changed but official notes will be released after ASP 
-	  file conversion on new server or item.html, 4F.html is corrected
-	- Temp Log for update due to time restraints. Acts as a buffer 
-	  to keep history of updates
+    - A lot was changed but official notes will be released by the end of the week, rest github readme
+	  for the entire project will be updated 
+	- More to come in final post 
 
   KNOWN ISSUES
-	- Locked Cells do not properly work for last row of table nor comment
-	  or children rows
+	- Locking cells do not work for comment cell due to not being hooked up. I will attempt to correct this 
+	  ASAP by end of the week
+	- ex6.html does not take in a php call at this moment. I will also look into why - I don't like leaving 
+	  code halfdone so that's why. It currently does not support locked cells since the function needs 
+	  to be changed from the one used in table_init.js (ECC LOG). Same goes for Updating the database.
 
-COMING SOON
+LOOKING TO THE FUTURE
   ASP.NET Migration
-    - code will be transitioning over to ASP.NET also known as MICROSOFT.net
-	- Looking at resetting contents of dump.sql to standard values
+    - code might need to be migrated to asp instead of php for production server 
+  MICROSOFT Azure
+    - alternative to minIO for storing images, shouldn't change too much just needs to store images and 
+	  change php calls where needed
+  Changes Log (changes.html)
+    - the log itself brings in the information as needed not considering ex6.html's changes
+  Refreshing the Table***
+    - Neither the callsheet nor ecc log will reflect changes made by another user for the current users
+	  page. After what was described in "KNOWN ISSUES" section is fixed, this should be the priority
+	- Depending on how my flight goes I'll look into this as well. 
+
+
+  THANK YOU FOR A WONDERFUL CO-OP EXPERIENCE!!!
+
