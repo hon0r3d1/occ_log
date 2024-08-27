@@ -2,21 +2,17 @@ var boldRenderer = function(instance, td, row, col, prop, value, cellProperties)
     Handsontable.renderers.TextRenderer.apply(this, arguments);
     td.style.fontWeight = 'bold';
 };
-var columnMap = {
-    'CLOSED': 1,
-    'LOG #': 2,
-    'N1': 3,
-    'PROBLEM_STATEMENT': 4,
-    'ACTION': 5
-};
-const columnIndexArray = [
-    null, // placeholder for index 0
-    'CLOSED',
-    'log_num',
-    'N1',
-    'PROBLEM_STATEMENT',
-    'ACTION'
-];
+
+// Formatting and Debug Functions START
+
+var debug = 0; //change to 1 for debug console logs
+// Ex: debugPrint("Helloworld"); ==> console: Helloworld
+// \n character is included
+function debugPrint(message) {
+    if (debug) {
+        console.log(message);
+    }
+}
 
 function printLetterDifferences(str1, str2) {
     // Trim leading spaces
@@ -50,12 +46,6 @@ function printLetterDifferences(str1, str2) {
         console.log("The strings are identical.");
     }
 }
-var debug = 0; //change to 1 for debug console logs
-function debugPrint(message) {
-    if (debug) {
-        console.log(message);
-    }
-}
 
 function prettyPrintJSON(jsonData) {
     const jsonString = JSON.stringify(jsonData, null, 2);
@@ -65,11 +55,28 @@ function prettyPrintJSON(jsonData) {
 function prettyPrintARRAY(arrayData) {
 
 }
+// Formatting and Debug Functions END   
 
 
-var activeData;
-var jsonData;
-var user_data = [];
+// Variables
+var columnMap = {
+    'CLOSED': 1,
+    'LOG #': 2,
+    'N1': 3,
+    'PROBLEM_STATEMENT': 4,
+    'ACTION': 5
+};
+const columnIndexArray = [
+    null, // placeholder for index 0
+    'CLOSED',
+    'log_num',
+    'N1',
+    'PROBLEM_STATEMENT',
+    'ACTION'
+];
+var activeData; //holds the data shown in the table to the user
+var jsonData; //holds a copy of activeData
+var user_data = []; //will hold username && account type
 var current_cell;
 var current_cell_pos;
 document.addEventListener("DOMContentLoaded", function() {
@@ -119,7 +126,7 @@ document.addEventListener("DOMContentLoaded", function() {
             debugPrint("Merged Cells Array of length: " + mergedCells.length);
             debugPrint(mergedCell.row);
             //debugPrint(mergedCell.col);
-            /*mergeCellsPlugin.unmerge(, mergedCell.col);*/
+
             mergeCellsPlugin.unmerge(mergedCell.row, 3, mergedCell.row, 5);
             mergeCellsPlugin.unmerge(mergedCell.row, 1, mergedCell.row, 2);
         }
@@ -279,7 +286,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     // Add event listener for inserting rows/deleting rows ** REQUIRE ADMIN?, rows are added at the end
 
-    // End of Functions
+
 
     // Handle the log-inform submission
     loginForm.addEventListener('submit', function(event) {
@@ -318,7 +325,7 @@ document.addEventListener("DOMContentLoaded", function() {
         debugPrint("Username = " + user_data[0] + " , Type= " + user_data[1] + " , Cell = " + current_cell);
         if (user_data[1] == "admin") {
             debugPrint("Account Approved");
-            var target = {
+            var target = { //sends cell data + user_data[]
                 "cell": current_cell,
                 "user": user_data[0],
                 "type": user_data[1],
@@ -340,7 +347,7 @@ document.addEventListener("DOMContentLoaded", function() {
             debugPrint("Sent request");
 
         } else {
-            debugPrint("WARNING: Invalid Credentials\n");
+            console.log("WARNING: Invalid Credentials\n");
         }
         debugPrint("TEST--EOF");
     }
@@ -553,7 +560,7 @@ document.addEventListener("DOMContentLoaded", function() {
                             //if((coords.col !==3 && col_name ==='COMMENTS' ))
                             if (event.detail === 2 && isLoggedIn && (cellMeta.className !== 'locked-cell')) {
                                 console.log(col_name);
-                                //console.log(cellMeta.className);
+
                                 hot.setCellMeta(coords.row, coords.col, 'readOnly', false);
                                 hot.render();
                                 hot.selectCell(coords.row, coords.col);
