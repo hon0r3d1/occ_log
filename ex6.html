@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample ECC Call Sheet Form</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+    <link rel="stylesheet" href="standard_page1.css">
+    <style>
+        .buttonSet1 {
+            margin-left: 248px;
+            margin-top: 100px;
+            padding: 20px;
+        }
+        
+        #margin_buffer {
+            margin-left: 248px;
+        }
+        /*Formatting for image display*/
+        
+        .resized-image {
+            max-width: 720px;
+            height: auto;
+        }
+        /*Formatting for tables*/
+        
+        #table-container {
+            display: flex;
+            flex-direction: column;
+            /*border: 1px solid rgb(112, 110, 110);
+            /* Change color and width as needed */
+            gap: 10px;
+            font-family: Calibri, sans-serif;
+            font-size: 10px;
+            /*48px ~= 0.5", same as ms word */
+            max-width: 816 px;
+            margin-right: 48px;
+        }
+        
+        .handsontable {
+            border-collapse: collapse;
+        }
+        
+        .handsontable td,
+        .handsontable th {
+            border: 1px solid #ccc;
+        }
+        
+        .no-border {
+            border: none !important;
+            /* Remove all borders */
+        }
+        
+        .bottom-border {
+            /* Remove all borders */
+            border-bottom: 1px solid black;
+            /* Add only bottom border */
+        }
+        
+        .checkbox-container {
+            /*Formatting for yesNoCheckboxRenderer*/
+            display: flex;
+            /* Ensures text stays on the same line */
+            align-items: center;
+            /* Vertically center the elements */
+            gap: 0px;
+            /* Optional: add some space between YES and NO */
+            margin: 0;
+            /* Remove margin above and below labels */
+            padding: 0;
+            /* Remove padding if needed */
+        }
+        /*Formatting for error messages*/
+        
+        .message {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: green;
+            border: 1px solid green;
+        }
+        
+        .error {
+            color: red;
+            border: 1px solid red;
+        }
+        /* Apply margin-left to button elements if any */
+    </style>
+</head>
+
+<body>
+    <!--FIXME: Add Option for Ruler for debugging purposes-->
+
+    <!--Displays Sidebar on the left of the Page-->
+    <div class="sidebar">
+        <h5>Links:</h5>
+        <p><a href="index.html">Homepage </a></p>
+        <p><a href="ECC_LOG.html">ECC Log</a></p>
+        <p><a href="changes_log.html">Changes Log</a></p>
+
+    </div>
+    <!--Displays Header above the Page-->
+    <div class="h1">
+        <h2 id="margin_buffer">Sample ECC Call Sheet</h2>
+        <button id="loginBtn">Click here to log in</button>
+    </div>
+    <div class="buttonSet1">
+        <div id="lockButtonContainer">
+            <button id="lockbtn">Lock Cell</button>
+            <button id="unlockbtn">UnLock Cell</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Table Containers (13 in Total) -->
+        <div id="table-container">
+            <!--Each Table Corresponds to a Different Row-->
+            <div id="table-row-1"></div>
+            <div id="table-row-2"></div>
+            <div id="table-row-3"></div>
+            <div id="table-row-4"></div>
+            <div id="table-row-5"></div>
+            <div id="table-row-6"></div>
+            <div id="table-row-7"></div>
+            <div id="table-row-8"></div>
+            <div id="table-row-9"></div>
+            <div id="table-row-10"></div>
+            <div id="table-row-11"></div>
+            <div id="table-row-12"></div>
+            <div id="table-row-13"></div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+        <!-- Table Script -->
+        <script src="callSheet_Table.js"></script>
+
+        <!--Display Image-->
+        <div id="message" class="message">
+
+            <!-- Display the image -->
+            <img id="imageDisplay" alt="Image" class="resized-image">
+            <br><br>
+
+        </div>
+
+        <!-- Image Script -->
+        <script src="callSheet_Image.js"></script>
+
+        <h3>Upload Image</h3>
+
+        <!-- Upload Image Form -->
+        <form id="uploadForm">
+
+            <input type="file" id="image" name="image" required>
+
+            <button type="button" onclick="submitForm()">Upload Image</button>
+        </form>
+
+    </div>
+
+
+    </div>
+    <!--Used for the login form after clicking the login button-->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <form id="loginForm" action="login.php" method="post">
+                <label for="username"><b>Username</b></label>
+                <input type="text" placeholder="Enter Username" name="username" required>
+
+                <label for="password"><b>Password</b></label>
+                <input type="password" placeholder="Enter Password" name="password" required>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+    <!--Buttons Script-->
+    <script src="login.js"></script>
+
+</body>
+
+</html>
