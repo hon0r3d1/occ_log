@@ -16,9 +16,43 @@ if ($conn->connect_error) {
 // Get the log_num from the query string
 $log_num = isset($_GET['log']) ? $_GET['log'] : '';
 
-// Prepare and execute the query
-$sql = "SELECT CLOSED, log_num, N1, PROBLEM_STATEMENT, ACTIONS, COMMENTS, 
-leader, assigned_to, locked_cells FROM rev1 WHERE log_num = ?";
+// Prepare and execute the query, add or decrease columns in the future based off of this
+$sql = "SELECT 
+            LOG_NUM, 
+            REQUESTOR, 
+            WORK_GROUP, 
+            EXT_PHONE, 
+            DATE_TIME, 
+            EOM, 
+            ECC_LEAD, 
+            N1, 
+            PROCEDURE_, 
+            STEP, 
+            FLOC_SYSTEM, 
+            STOPPAGE_OF_WORK, 
+            CRITICAL_PATH, 
+            DISCOVERY, 
+            FIELD_SUPPORT, 
+            TAGS_REQUIRED, 
+            TAG_AGENT, 
+            NOTIF_GENERATED, 
+            NOTIF_NUM, 
+            PICTURES_TAKEN, 
+            EXT, 
+            APPLICABLE_BOARDS, 
+            REQUESTED_DELIVERABLE, 
+            NEED_BY, 
+            assigned_to, 
+            COMMENTS, 
+            CLOSED, 
+            log_num, 
+            ACTIONS, 
+            locked_cells 
+        FROM 
+            rev1 
+        WHERE 
+            log_num = ?";
+
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $log_num);
 $stmt->execute();
