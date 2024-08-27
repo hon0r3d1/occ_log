@@ -1,5 +1,7 @@
 
 <?php
+// Include the configuration file
+include 'config.php';
 // echo "Start";
 // echo "\n";
 // Check if the request method is set and is POST
@@ -28,14 +30,8 @@ if (isset($_SERVER["REQUEST_METHOD"]) && $_SERVER["REQUEST_METHOD"] == "POST") {
 
     }
     
-    // Your MySQL database connection details
-    $servername = "localhost";
-    $username = "your_username";
-    $password = "your_password";
-    $dbname = "your_database";
-
     // Create a connection to the MySQL database
-    $conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
+    $conn = new mysqli(DB_SERVER, DB_USERNAME, DB_PASSWORD, DB_DATABASE);
     // Check connection
     if (!$conn) {
         die("Connection failed: " . mysqli_connect_error());
