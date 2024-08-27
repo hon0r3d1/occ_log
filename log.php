@@ -1,14 +1,11 @@
 <?php
 header('Content-Type: application/json');
 
-// Database connection parameters
-$servername = "localhost";
-$username = "hon0r3d1!";
-$password = "Kachi!=239";
-$dbname = "Oppenheimer";
+// Include the configuration file
+include 'config.php';
 
 // Create connection
-$conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
+$conn = new mysqli(DB_SERVER, DB_USERNAME, DB_PASSWORD, DB_DATABASE);
 
 // Check connection
 if (!$conn) {
