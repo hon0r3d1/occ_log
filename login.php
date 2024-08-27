@@ -1,6 +1,9 @@
 <?php
+// Include the configuration file
+include 'config.php';
 session_start();
-$conn = new mysqli("localhost", "hon0r3d1!", "239!=Kachi", "Oppenheimer");
+
+$conn = new mysqli(DB_SERVER, DB_USERNAME, DB_PASSWORD, DB_DATABASE);
 
 // Check connection
 if ($conn->connect_error) {
