@@ -1,0 +1,10 @@
+nohup: ignoring input
+MinIO Object Storage Server
+Copyright: 2015-2024 MinIO, Inc.
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+Version: RELEASE.2024-08-17T01-24-54Z (go1.22.6 linux/amd64)
+
+API: http://159.65.246.34:9000  http://10.17.0.5:9000  http://10.108.0.2:9000  http://172.17.0.1:9000  http://127.0.0.1:9000 
+WebUI: http://159.65.246.34:36015 http://10.17.0.5:36015 http://10.108.0.2:36015 http://172.17.0.1:36015 http://127.0.0.1:36015    
+
+Docs: https://min.io/docs/minio/linux/index.html
