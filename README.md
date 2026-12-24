@@ -1,103 +1,102 @@
+# OCC Log | Collaborative Operations Tracking
 
-# ECC LOG
+> **A browser-based operations-log prototype focused on accountability, coordinated editing, and traceable operational work.**
 
-Legacy ECC LOG in MS Access and OneNote suffered from freezing, duplicate and lost data, and observer access.
-Created a web service allowing users to easily manage the ECC LOG.
-Features such as ReadOnly/Write Access, Edit Logs, 'Locking' Cells, etc. 
+[![Version](https://img.shields.io/badge/legacy-v1.2.0-64748b?style=flat-square)](UPDATE_1_2_0.txt) [![Status](https://img.shields.io/badge/status-historical%20prototype-amber?style=flat-square)](#project-status) [![Stack](https://img.shields.io/badge/stack-JavaScript%20%7C%20PHP%20%7C%20MySQL-0f766e?style=flat-square)](#architecture)
 
-This version of the ECC LOG is a robust application designed to accurately track changes to log items by field, user, and timestamp. It provides a seamless and conflict-free editing experience, ensuring multiple users can edit information without interfering with each other. The application also offers real-time visibility into who is currently editing a cell. Access control is enforced so that only users with proper credentials can edit items. The user interface is designed to be intuitive and easy to use for anyone.
+## The problem
 
-## Authors
+Teams that rely on shared spreadsheets or fragmented documentation can struggle to coordinate edits, retain a reliable record of who changed what, and provide safe read-only access. The original OCC Log was developed to explore a centralized web workflow in response to reported freezing, duplicate or lost entries, and observer-access limitations in older tools.
 
-- [@hon0r3d1 ](https://github.com/hon0r3d1)
+**The product opportunity:** a purpose-built operational issue register for small engineering, manufacturing, maintenance, or field-service teams that need accountability without immediately adopting a large enterprise platform.
 
-# Update package list and install MySQL
-sudo apt update && sudo apt install -y mysql-server
+## What the prototype delivered
 
-# Secure MySQL installation
-sudo mysql_secure_installation
+| Capability | Purpose |
+| --- | --- |
+| Browser-based operations register | A shared view of issues, actions, and work status |
+| Item detail and editable data grid | Review and update records using a familiar workflow |
+| Read/write account concepts | Distinguish observers and contributors |
+| Cell lock/unlock workflow | Explore coordination when several contributors need the same fields |
+| Field-level change history | Retain previous/new values, actor information, and timestamps |
+| Evidence attachment integration | Associate supporting images with log entries |
+| Filtering and paginated change-log interface | Make historical activity easier to review |
 
-# Install phpMyAdmin
-sudo apt install -y phpmyadmin
+The original project demonstrates full-stack integration, relational data modeling, user workflow design, collaboration concepts, and incremental delivery. These are prototype capabilities, not a claim that the system achieved production-grade security or conflict-free operation.
 
-# Install MinIO
-wget https://dl.min.io/server/minio/release/linux-amd64/minio
-chmod +x minio
-sudo mv minio /usr/local/bin/
+## Product and business potential
 
-# Install MinIO Client (mc)
-wget https://dl.min.io/client/mc/release/linux-amd64/mc
-chmod +x mc
+OCC Log explores the category of lightweight operations management software: a workflow between shared spreadsheets and larger issue-management systems.
 
-sudo mv mc /usr/local/bin/
+### Target buyer hypotheses
 
-# Install AWS SDK for PHP:
-composer require aws/aws-sdk-php
+- Small manufacturing or engineering teams tracking operational issues and handoffs.
+- Maintenance and repair shops coordinating work and evidence across shifts.
+- Field-service or inspection teams that need searchable change history and status.
+- Internal teams looking for a narrowly scoped alternative to an oversized platform.
 
-# If Missing PHP Extensions
-sudo apt update \
-sudo apt install php-curl php-xml\
-sudo service apache2 restart\
-composer require aws/aws-sdk-php
+### Proposed revenue model (not launched or validated)
 
+| Offering | Potential value |
+| --- | --- |
+| Team subscription | Hosted shared register, search, audit history, and access roles |
+| Business tier | Deployment options, additional permissions, integrations, and reporting |
+| Implementation services | Setup, authorized data migration, and workflow customization |
 
-# Clone the repository
-git clone https://github.com/your-repo.git && cd your-repo
+A commercially useful pilot would measure time spent finding records, rework from conflicting updates, audit completeness, and handoff delays. For example, **monthly time savings × loaded labor cost** provides a starting point for testing willingness to pay. No revenue, paying customers, production usage, or quantified historical savings are claimed here. A paid pilot would be the next validation step for a separately hardened product.
 
-# Start MySQL service
-sudo service mysql start
+## Architecture
 
-# (Optional) Start Apache service if using phpMyAdmin with Apache
-sudo service apache2 start
-## Configuration
+```mermaid
+flowchart LR
+    U[Browser users] --> F[JavaScript / HTML interface]
+    F --> P[PHP request handlers]
+    P --> DB[(MySQL records and change history)]
+    P --> S[(MinIO / S3-compatible storage)]
+```
 
-After installing MinIO, configure it as follows:
+| Area | Technology / responsibility |
+| --- | --- |
+| Frontend | HTML, CSS, JavaScript, editable table and detail views |
+| Backend | PHP request handlers for reads, updates, login, locks, and logs |
+| Database | MySQL for relational persistence |
+| Attachments | MinIO / S3-compatible object storage |
+| Change history | Field-level records of edits and a review interface |
 
-```bash
-# Start MinIO Server
-minio server /mnt/data
+## Repository guide
 
-# Change Default Credentials
-export MINIO_ROOT_USER=newusername
-export MINIO_ROOT_PASSWORD=newpassword
-# Restart MinIO with the new credentials
-minio server /mnt/data
+| File or group | Purpose |
+| --- | --- |
+| [`ECC_LOG.html`](ECC_LOG.html), [`script_init.js`](script_init.js) | Main log interface and grid logic |
+| [`item.html`](item.html), [`item_init.js`](item_init.js) | Item-focused workflow |
+| [`update_mysql.php`](update_mysql.php) | Record update handling |
+| [`lock.php`](lock.php) | Original cell reservation implementation |
+| [`login.php`](login.php) | Original login prototype |
+| [`changes_log.html`](changes_log.html), [`log.php`](log.php) | Change history review |
+| [`upload.php`](upload.php), [`serve-image.php`](serve-image.php) | Original attachment integration |
+| [`Updates/`](Updates/) | Development and release notes |
 
-# Configure MinIO Client (`mc`)
-mc alias set myminio http://localhost:9000 newusername newpassword
+## Project status
 
-# Access MinIO WebUI at:
-# URL: http://localhost:43497
-# User: newusername
-# Pass: newpassword
+**Historical prototype, developed in 2024.** The repository is preserved as an engineering case study rather than a turnkey, actively maintained production application.
 
-## Features
+The release notes document the evolution of the project, including fixes to lock/unlock behavior and limitations that remained in refresh and detail-view functionality.
 
-- Light/dark mode toggle
-- Live previews
-- Computer View**
-- Mobile View**
+- [Version 1.1.0](Updates/UPDATE_1_1_0.txt)
+- [Version 1.1.1](Updates/UPDATE_1_1_1.txt)
+- [Version 1.2.0](UPDATE_1_2_0.txt)
 
+### Important setup and usage note
 
-## Database Documentation
-The Oppenheimer database consists of four tables: accounts, changes_log, rev1, and images. Below is an overview of each table and its purpose:
+This snapshot requires a compatible PHP/MySQL environment and object-storage configuration. It is not intended for public deployment as-is. A clean environment, synthetic data, verified ownership/authorization, and independent security review are prerequisites before reusing or sharing any historical data or configuration. Do not use existing configuration or database exports to set up a demonstration. The maintained successor should provide its own documented setup, data seed, and test suite.
 
-#rev1
+## Engineering lessons
 
-The rev1 table is the central table in the database and contains detailed records from the ECC Table. It holds the majority of the informative data used across the application. Each row in this table represents an item with comprehensive attributes and is essential for the application's core functionality.
+- Collaborative interfaces need explicit concurrency and conflict management, not just visible UI locks.
+- Data integrity and auditability depend on consistent server-side contracts.
+- A product requires reproducible setup, automated verification, and clear boundaries between prototype behavior and production guarantees.
+- The narrowest useful workflow should be validated with real prospective users before investing in a larger platform.
 
-#accounts
+## Author
 
-The accounts table is designed to manage user authentication and privileges. It includes three columns: username, password, and type. This table is primarily used by the login.php file to authenticate users. The different account types are:
-
-    Default View (Read-Only): Users who are not logged in have read-only access to the site.
-    Normal User: Users with this account type can edit most entries in the rev1 table and perform add/delete operations.
-    Admin User: Users with this account type have all the permissions of normal users, with additional capabilities to lock or unlock fields in the ECC LOG application. (Note: The lock/unlock feature is not detailed here.)
-
-#changes_log
-
-The changes_log table tracks changes made to the data within the database. It records information such as the timestamp of changes, the user who made the change, and the nature of the modification. This helps in auditing and monitoring data alterations.
-
-#images
-
-The images table is used to manage image files associated with the database entries. It stores metadata about each image, such as file names, paths, and related item references. This table ensures that images are correctly linked to their respective records and can be retrieved or managed as needed by the application.
+[Joseph Zyla / @hon0r3d1](https://github.com/hon0r3d1). Original 2024 project materials and history are retained. No commercial release or licensing of third-party or former-employer material should be inferred from this repository.
