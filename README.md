@@ -88,7 +88,7 @@ The release notes document the evolution of the project, including fixes to lock
 
 ### Important setup and usage note
 
-This snapshot requires a compatible PHP/MySQL environment and object-storage configuration. It is not intended for public deployment as-is. A clean environment, synthetic data, verified ownership/authorization, and independent security review are prerequisites before reusing or sharing any historical data or configuration. Do not use existing configuration or database exports to set up a demonstration. The maintained successor should provide its own documented setup, data seed, and test suite.
+This snapshot requires a compatible PHP/MySQL environment and object-storage configuration. It is not intended for public deployment as-is. A clean environment, synthetic data, verified ownership/authorization, and independent security review are prerequisites before reusing or sharing any historical data or configuration. Do not use existing configuration or database exports to set up a demonstration. The independent successor, **OCC Log Remastered**, has a separate repository and version history, its own documented setup, fictional dataset, and automated verification suite. This historical repository is retained unchanged except for documentation.
 
 ## Engineering lessons
 
